@@ -200,6 +200,7 @@ def main():
                 continue
 
             count = 0
+            errors_before_repo = len(errors)
             for path, obj in tree_blobs(full_name, branch):
                 try:
                     data = raw_bytes(full_name, branch, path, obj["sha"])
@@ -232,14 +233,16 @@ def main():
                     count += 1
                 except Exception as exc:
                     errors.append(f"{full_name}:{path}: {type(exc).__name__}: {exc}")
-            successful_repositories.append(full_name)
-            scanned_repositories.append({"repository": full_name, "files_seen": count, "status": "scanned"})
-            for key, row in list(records.items()):
-                if key[0] == full_name and key not in {
-                    (full_name, r["path"], r["sha256"]) for r in records.values()
-                    if r.get("last_seen_utc") == run_time
-                }:
-                    row["present_in_latest_successful_scan"] = False
+            repo_had_file_errors = len(errors) > errors_before_repo
+            if not repo_had_file_errors:
+                successful_repositories.append(full_name)
+                for key, row in list(records.items()):
+                    if key[0] == full_name and row.get("last_seen_utc") != run_time:
+                        row["present_in_latest_successful_scan"] = False
+                scan_status = "scanned"
+            else:
+                scan_status = "partial-with-file-errors; previous records retained"
+            scanned_repositories.append({"repository": full_name, "files_seen": count, "status": scan_status})
         except Exception as exc:
             errors.append(f"{full_name}: repository scan failed: {type(exc).__name__}: {exc}")
 
