@@ -21,17 +21,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install opentimestamps-client
-      - name: Scan repositories and timestamp exact file bytes
+      - name: Scan public repositories and timestamp exact file bytes
         env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
           GITHUB_OWNER: wezzo72
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::error::Add GH_PAT in repository Actions secrets before running."
-            exit 1
-          fi
-          python scripts/preserve_repositories.py
+        run: python scripts/preserve_repositories.py
       - name: Save manifests and proof receipts
         run: |
           git config user.name "github-actions[bot]"
