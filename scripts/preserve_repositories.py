@@ -3,10 +3,11 @@ import csv, hashlib, json, os, pathlib, subprocess, sys, urllib.parse, urllib.re
 from datetime import datetime, timezone
 
 OWNER=os.environ.get("GITHUB_OWNER","wezzo72")
-TOKEN=os.environ["GH_TOKEN"]
+TOKEN=os.environ.get("GH_TOKEN","")
 REPO=os.environ.get("GITHUB_REPOSITORY","")
 API="https://api.github.com"
-H={"Authorization":"Bearer "+TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"WitnessRemainsPreservation/1.0"}
+H={"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"WitnessRemainsPreservation/1.0"}
+if TOKEN: H["Authorization"]="Bearer "+TOKEN
 REG=pathlib.Path("registry"); PROOFS=pathlib.Path("proofs")
 REG.mkdir(exist_ok=True); PROOFS.mkdir(exist_ok=True)
 def now(): return datetime.now(timezone.utc).isoformat()
@@ -15,15 +16,18 @@ def getj(url):
     with urllib.request.urlopen(req,timeout=90) as r: return json.loads(r.read().decode())
 def safe(s): return "".join(c if c.isalnum() or c in "._-" else "_" for c in s)[:150]
 def main():
-    repos=[]; page=1
-    while True:
-        batch=getj(f"{API}/user/repos?per_page=100&page={page}&affiliation=owner,collaborator,organization_member&sort=full_name")
-        if not batch: break
-        repos += [x for x in batch if x.get("owner",{}).get("login","").lower()==OWNER.lower()]
-        page+=1
+    source_names = ["Backup","pdf-archive","Barrandodger","New","barran-dodger-archive","barrandodger-rebuild","barran-dodger-ministry","Myaidrive","-church-of-barran-dodger","bd-press-editions","barrandodger-creative-discovery","golden-witness-publishing-house","golden-witness-preservation","urgent-barran-dodger-appeal","THE-WITNESS-REMAINS-COMPLETE-WORKS-LIBRARY","witness-remains-books","barran-dodger-full-mirror","wezzo72.github.io","witness-remains-kronos","the-witness-remains-blockchain-registry"]
+    repos=[]
+    errors=[]
+    for name in source_names:
+        try:
+            meta=getj(f"{API}/repos/{OWNER}/{urllib.parse.quote(name,safe='')}")
+            repos.append(meta)
+        except Exception as e:
+            errors.append(f"{OWNER}/{name}: repository metadata unavailable: {type(e).__name__}: {e}")
     central=REPO.split("/")[-1].lower()
     repos=[x for x in repos if x["name"].lower()!=central]
-    rows=[]; errors=[]
+    rows=[]
     for repo in repos:
         full=repo["full_name"]; branch=repo.get("default_branch") or "main"
         try:
@@ -38,7 +42,8 @@ def main():
                     with urllib.request.urlopen(req,timeout=180) as resp: data=resp.read()
                     digest=hashlib.sha256(data).hexdigest()
                     pid="WR-"+hashlib.sha256(f"{full}\n{path}\n{digest}".encode()).hexdigest()[:32].upper()
-                    proof=PROOFS/safe(full)/(safe(path)+".ots")
+                    path_key=hashlib.sha256(path.encode("utf-8")).hexdigest()[:16]
+                    proof=PROOFS/safe(full)/(path_key+".ots")
                     proof.parent.mkdir(parents=True,exist_ok=True)
                     status="hash-calculated"; note=""
                     if not proof.exists():
