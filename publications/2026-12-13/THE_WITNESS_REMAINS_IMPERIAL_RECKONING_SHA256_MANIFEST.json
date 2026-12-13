@@ -1,0 +1,10 @@
+{
+  "title": "THE WITNESS REMAINS — THE IMPERIAL RECKONING",
+  "filename": "THE_WITNESS_REMAINS_IMPERIAL_RECKONING_EVIDENTIARY_EDITION_2026-12-13.pdf",
+  "created_utc": "2026-12-13T05:30:00Z",
+  "sha256": "d59cd105f51cda5c9681489d594fa91ffc6b1e0876ded6c2374b93ebee841f40",
+  "bytes": 39859,
+  "preservation_status": "PDF_CREATED; SHA256_CALCULATED; MANIFEST_PUBLISHED; OPENTIMESTAMPS_PENDING",
+  "source_schedule_status": "Sources linked; exact pinpoint pages not independently verified and explicitly identified as outstanding in the PDF.",
+  "notes": "The SHA-256 digest identifies the exact PDF bytes. A later OpenTimestamps receipt for this manifest will cryptographically commit to this PDF digest, but must remain pending until upgraded and independently verified against Bitcoin. This is not a finding about the truth of the document."
+}
