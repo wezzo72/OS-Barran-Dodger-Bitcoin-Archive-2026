@@ -65,3 +65,22 @@ Recent workflow runs have failed (account billing lock or token scope issues rep
 For the underlying documentary corpus see the linked source repositories (Backup, Barrandodger, THE-WITNESS-REMAINS-COMPLETE-WORKS-LIBRARY, etc.).
 
 **Updated:** 7 December 2026 — enhanced for transparent probabilistic completeness and forensic fortification.
+
+
+## Preservation workflow expansion — 20 December 2026
+
+The preservation workflow has been expanded additively:
+
+- `scripts/preserve_repositories.py` now discovers repositories owned by `wezzo72` dynamically. It uses the authenticated owner-repository endpoint when the dedicated `GH_ARCHIVE_TOKEN` secret is present, and public owner-repository discovery otherwise.
+- `scripts/capture_website.py` captures reachable same-host pages and linked resources from `https://gods-witness-remains.grok.me`, stores content-addressed snapshots under `website/`, and writes JSONL/CSV registers plus an exceptions report. It enforces a 2,500-URL cap and 50 MiB per-resource cap; dynamic or inaccessible content may remain outside the capture.
+- `scripts/generate_reports.py` creates six PDF exports from the actual JSONL registers under `reports/`.
+- The workflow installs OpenTimestamps and ReportLab, runs website capture, repository scanning and PDF generation, and commits generated registers, receipts, snapshots and reports.
+- Generated `website/` and `reports/` paths are ignored by the push trigger to prevent an output-commit loop.
+
+### Important current limitations
+
+These code changes have been committed, but a successful Actions execution has not yet been observed. The latest workflow attempts on 20 December 2026 failed before any job steps were reported. The available job-log endpoint returned no log artifact, so the precise failure cause for those attempts is not independently confirmed here. The earlier 6 December status report attributed prior failures to a GitHub billing lock.
+
+The scanner currently inventories the default branch of each discovered repository. It retains file versions observed across successful runs, but it does **not yet perform a complete walk of every historical Git commit, branch and tag**. That remains a separate historical-backfill requirement. Private repositories also require a working dedicated `GH_ARCHIVE_TOKEN` secret with appropriate repository read access.
+
+No new SHA-256 fingerprints, OpenTimestamps receipts, Bitcoin confirmations or PDF exports are claimed by this code deployment alone. Those counts must come from a successful run and its resulting registers.
