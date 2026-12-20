@@ -37,29 +37,30 @@ REG.mkdir(exist_ok=True)
 PROOFS.mkdir(exist_ok=True)
 
 # Every repository identified in the account inventory, including the scanner repo.
-REPOSITORIES = [
-    "Backup",
-    "pdf-archive",
-    "Barrandodger",
-    "New",
-    "barran-dodger-archive",
-    "barrandodger-rebuild",
-    "barran-dodger-ministry",
-    "Myaidrive",
-    "-church-of-barran-dodger",
-    "bd-press-editions",
-    "barrandodger-creative-discovery",
-    "golden-witness-publishing-house",
-    "golden-witness-preservation",
-    "urgent-barran-dodger-appeal",
-    "OS-Barran-Dodger-Bitcoin-Archive-2026",
-    "THE-WITNESS-REMAINS-COMPLETE-WORKS-LIBRARY",
-    "witness-remains-books",
-    "barran-dodger-full-mirror",
-    "wezzo72.github.io",
-    "witness-remains-kronos",
-    "the-witness-remains-blockchain-registry",
-]
+# Repository discovery is dynamic. Authenticated runs include owned private repositories.
+REPOSITORIES = []
+
+def discover_repositories():
+    discovered = []
+    page = 1
+    endpoint = ("/user/repos?affiliation=owner&per_page=100&sort=full_name&page="
+                if TOKEN else
+                f"/users/{OWNER}/repos?type=owner&per_page=100&sort=full_name&page=")
+    while True:
+        payload = api_json(API + endpoint + str(page))
+        if not isinstance(payload, list):
+            raise RuntimeError("GitHub repository discovery returned a non-list response")
+        for item in payload:
+            owner_login = (item.get("owner") or {}).get("login", "")
+            if owner_login.lower() == OWNER.lower() and item.get("name"):
+                discovered.append(item["name"])
+        if len(payload) < 100:
+            break
+        page += 1
+    names = sorted(set(discovered), key=str.lower)
+    if not names:
+        raise RuntimeError("No owned repositories were returned by GitHub discovery")
+    return names
 
 def utc_now():
     return datetime.now(timezone.utc).isoformat()
@@ -119,7 +120,7 @@ def tree_blobs(full_name, branch):
             elif item.get("type") == "blob":
                 # These are outputs of this scanner, not source material to hash recursively.
                 if full_name.endswith("/OS-Barran-Dodger-Bitcoin-Archive-2026") and (
-                    path.startswith("registry/") or path.startswith("proofs/")
+                    path.startswith("registry/") or path.startswith("proofs/") or path.startswith("website/") or path.startswith("reports/")
                 ):
                     continue
                 yield path, item
@@ -182,6 +183,8 @@ def load_previous():
     return previous
 
 def main():
+    global REPOSITORIES
+    REPOSITORIES = discover_repositories()
     previous = load_previous()
     records = previous.copy()
     errors = []
@@ -267,6 +270,7 @@ def main():
     report = [
         "# Preservation run report", "",
         f"- Run UTC: {run_time}",
+        f"- Repositories discovered dynamically: {len(REPOSITORIES)}",
         f"- Repositories successfully scanned: {len(successful_repositories)} / {len(REPOSITORIES)}",
         f"- Repositories with scan records: {len(scanned_repositories)}",
         f"- File versions retained in master register: {len(rows)}",
