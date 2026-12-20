@@ -6,6 +6,8 @@ on:
     paths-ignore:
       - "registry/**"
       - "proofs/**"
+      - "website/**"
+      - "reports/**"
   workflow_dispatch:
   schedule:
     - cron: "17 2 * * 1"
