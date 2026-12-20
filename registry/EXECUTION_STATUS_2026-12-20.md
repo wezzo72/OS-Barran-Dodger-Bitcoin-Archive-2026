@@ -40,3 +40,10 @@ Preservation principle: PRESERVATION FIRST. EXAMINATION SECOND. CONCLUSION LAST.
 ### Follow-up Actions check
 
 After this status file was first created, runs 14 and 15 also completed with failure on 20 December 2026. Their job records likewise contain no step summaries or log URL, and the log download endpoint did not provide a log artifact for the inspected failed jobs. Thus all eight push-triggered runs 8–15 observed during this implementation attempt failed before any actionable step-level output was available. This is strong evidence of an Actions execution/account-level blocker, but the precise billing or policy cause remains unconfirmed by the accessible run metadata. No preservation scan was executed by those runs.
+
+
+## Historical manifest reconciliation: The Imperial Reckoning
+
+The commit 07c4d336a682ba97bf5da9ac07a0c4845b9cb403 was inspected directly. It adds the manifest at publications/2026-12-13/THE_WITNESS_REMAINS_IMPERIAL_RECKONING_SHA256_MANIFEST.json. The manifest records a 39,859-byte PDF and SHA-256 d59cd105f51cda5c9681489d594fa91ffc6b1e0876ded6c2374b93ebee841f40, with status PDF_CREATED; SHA256_CALCULATED; MANIFEST_PUBLISHED; OPENTIMESTAMPS_PENDING.
+
+The current publications/2026-12-13 directory listing contains only that JSON manifest. The named PDF binary is not present in that directory. The central repository's proofs/ directory is also absent from the current GitHub contents listing. Therefore the historical digest is preserved as a manifest claim, but the PDF bytes cannot presently be fetched from this repository to independently reproduce the digest, and no OTS receipt or Bitcoin verification can be confirmed from this repository state. This is a retrieval/verification gap, not evidence that the recorded digest is incorrect.
