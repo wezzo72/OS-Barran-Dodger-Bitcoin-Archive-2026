@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 
 OWNER = os.environ.get("GITHUB_OWNER", "wezzo72")
 TOKEN = os.environ.get("GH_TOKEN", "")
+ARCHIVE_TOKEN = os.environ.get("GH_ARCHIVE_TOKEN", "")
 CURRENT_REPO = os.environ.get("GITHUB_REPOSITORY", "")
 API = "https://api.github.com"
 HEADERS = {
@@ -44,7 +45,7 @@ def discover_repositories():
     discovered = []
     page = 1
     endpoint = ("/user/repos?affiliation=owner&per_page=100&sort=full_name&page="
-                if TOKEN else
+                if ARCHIVE_TOKEN else
                 f"/users/{OWNER}/repos?type=owner&per_page=100&sort=full_name&page=")
     while True:
         payload = api_json(API + endpoint + str(page))
