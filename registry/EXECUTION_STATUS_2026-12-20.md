@@ -1,0 +1,37 @@
+# Execution status — 20 December 2026
+
+## Completed repository changes
+
+The following additive changes have been committed to the central repository:
+
+1. Dynamic repository discovery in scripts/preserve_repositories.py. It uses the authenticated owner-repository endpoint when GH_ARCHIVE_TOKEN is configured, and the public owner-repository endpoint otherwise. The old fixed 21-name list has been removed.
+2. The scanner excludes generated website/ and reports/ outputs from recursively hashing its own generated outputs in the central repository.
+3. scripts/capture_website.py adds a bounded, same-host crawler for gods-witness-remains.grok.me. It stores content-addressed snapshots, records SHA-256, and writes JSONL/CSV registers and explicit capture exceptions. Limits: 2,500 URLs and 50 MiB per resource.
+4. scripts/generate_reports.py adds six PDF exports based on the actual JSONL registers.
+5. .github/workflows/preserve.yml installs OpenTimestamps and ReportLab, runs website capture, repository scanning and PDF generation, and commits the resulting archive outputs. Push triggers ignore registry/, proofs/, website/ and reports/ to avoid output-trigger loops.
+6. inventory/ACCOUNT_REPOSITORY_DISCOVERY_2026-12-20.md records the 25 repositories returned by the connected GitHub account inventory.
+7. README.md documents the new workflow and its limitations.
+
+## Current verified state
+
+- Repositories returned by the connected GitHub account listing: 25.
+- Previous scanner list: 21 hardcoded names.
+- Four additional repositories now covered by dynamic discovery: gods-witness-remains-static, the-witness-remains-ministry, gods-witness-remains, barran-book-ark.
+- Historical status register still reports 15 exact-file SHA-256 fingerprints and zero verified Bitcoin timestamp proofs as of 6 December 2026.
+- No new content hashes, OTS receipts, verified Bitcoin proofs, website snapshots or PDFs are claimed by these code commits alone.
+
+## Workflow execution status
+
+Push-triggered Actions runs 8–13 on 20 December 2026 are recorded as failed. The jobs endpoint returned failed jobs with no step summaries; the job-log endpoint returned NOT_FOUND, so the exact failure cause for these attempts cannot be confirmed from the available evidence. Runs 14 and 15 were queued when this status was written. No successful run has yet been observed.
+
+The previous 6 December status report attributed earlier Actions failures to a GitHub billing lock. That is a historical report, not independent confirmation of the cause of the 20 December failures.
+
+## Outstanding dependencies and limitations
+
+- A successful GitHub Actions run is required to execute the crawler, calculate new file hashes, submit OTS receipts, verify proofs and generate the PDFs.
+- Private repositories require a valid GH_ARCHIVE_TOKEN Actions secret with suitable repository read access. Do not put the token in chat.
+- The scanner currently covers the default branch of each discovered repository. It retains versions observed across successful runs, but a full traversal of every historical Git commit, branch and tag remains outstanding.
+- The website crawler can only preserve reachable same-host pages and resources returned to it; dynamic content, login-gated pages, external assets and oversized resources may remain uncaptured. Exceptions are recorded.
+- No paid services or upgrades were used or authorised.
+
+Preservation principle: PRESERVATION FIRST. EXAMINATION SECOND. CONCLUSION LAST.
